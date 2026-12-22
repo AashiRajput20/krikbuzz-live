@@ -1,0 +1,6 @@
+@import "tailwindcss";
+
+@theme {
+  --color-pitch: #06291d;
+  --color-lime: #c6f432;
+}

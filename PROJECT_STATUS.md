@@ -1,0 +1,15 @@
+# Status
+- [ ] 0 Setup (tick after it runs on your machine)
+- [ ] 1 UI foundation
+- [ ] 2 Backend and auth
+- [ ] 3 Database
+- [ ] 4 Simulator
+- [ ] 5 WebSockets
+- [ ] 6 Predictions
+- [ ] 7 Chat
+- [ ] 8 AI
+- [ ] 9 PWA
+- [ ] 10 Notifications
+- [ ] 11 Admin
+- [ ] 12 Performance
+- [ ] 13 QA and Vercel deployment
