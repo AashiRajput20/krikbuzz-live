@@ -1,6 +1,14 @@
+@import url('https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Barlow+Condensed:wght@700&display=swap');
 @import "tailwindcss";
 
 @theme {
   --color-pitch: #06291d;
+  --color-turf: #0d3b2a;
   --color-lime: #c6f432;
+  --color-mist: #a9c7b8;
+  --font-sans: 'Barlow', system-ui, sans-serif;
+  --font-score: 'Barlow Condensed', system-ui, sans-serif;
 }
+
+body { @apply bg-pitch text-white; }
+:focus-visible { outline: 3px solid var(--color-lime); outline-offset: 2px; }
