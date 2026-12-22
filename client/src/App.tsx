@@ -1,13 +1,18 @@
-import { ListOrdered, Radio, Share2 } from 'lucide-react';
+import { ListOrdered, Menu, MessageCircle, Radio, Share2, Target } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { ErrorState, Skeleton } from './components/ui';
 import { type Match, sampleMatch } from './data';
+import { Admin, AuthForm, More, Profile } from './pages/Account';
 import BallFeed from './pages/BallFeed';
+import { Ask, Chat, Leaderboard, Predict } from './pages/Fans';
 import MatchCentre from './pages/MatchCentre';
 
 const tabs = [
   { id: 'live', label: 'Live', Icon: Radio },
-  { id: 'balls', label: 'Ball by ball', Icon: ListOrdered },
+  { id: 'balls', label: 'Balls', Icon: ListOrdered },
+  { id: 'predict', label: 'Predict', Icon: Target },
+  { id: 'chat', label: 'Chat', Icon: MessageCircle },
+  { id: 'more', label: 'More', Icon: Menu },
 ];
 
 export default function App() {
@@ -16,7 +21,7 @@ export default function App() {
   const [failed, setFailed] = useState(false);
   const [toast, setToast] = useState('');
   const [attempt, setAttempt] = useState(0);
-  // Preview states with #live-error, #live-empty or #balls-empty
+  // Preview states with #live-error, #chat-empty, #leaderboard-empty
   const [page = 'live', preview] = hash.slice(1).split('-').filter(Boolean);
 
   useEffect(() => {
@@ -41,6 +46,9 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [toast]);
 
+  const fan = { empty: preview === 'empty', notify: setToast };
+  const activeTab = tabs.some((t) => t.id === page) || page === 'live' ? page : 'more';
+
   async function share() {
     try {
       await navigator.clipboard.writeText(location.href);
@@ -60,7 +68,7 @@ export default function App() {
 
       <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-10 flex border-t border-white/10 bg-turf sm:static sm:mx-auto sm:max-w-5xl sm:gap-2 sm:border-0 sm:bg-transparent sm:px-4">
         {tabs.map(({ id, label, Icon }) => (
-          <a key={id} href={`#${id}`} aria-current={page === id ? 'page' : undefined}
+          <a key={id} href={`#${id}`} aria-current={activeTab === id ? 'page' : undefined}
             className="flex flex-1 flex-col items-center gap-1 py-3 text-sm aria-[current=page]:text-lime sm:flex-none sm:flex-row sm:rounded-lg sm:px-4 sm:aria-[current=page]:bg-turf">
             <Icon aria-hidden size={20} />{label}
           </a>
@@ -71,6 +79,15 @@ export default function App() {
         {failed ? <ErrorState onRetry={() => { location.hash = page; setAttempt((n) => n + 1); }} />
           : !match ? <Skeleton />
           : page === 'balls' ? <BallFeed balls={match.balls} />
+          : page === 'predict' ? <Predict {...fan} />
+          : page === 'leaderboard' ? <Leaderboard {...fan} />
+          : page === 'chat' ? <Chat {...fan} />
+          : page === 'ask' ? <Ask {...fan} />
+          : page === 'login' ? <AuthForm notify={setToast} />
+          : page === 'signup' ? <AuthForm signup notify={setToast} />
+          : page === 'profile' ? <Profile />
+          : page === 'admin' ? <Admin />
+          : page === 'more' ? <More />
           : <MatchCentre match={match} />}
       </main>
 
