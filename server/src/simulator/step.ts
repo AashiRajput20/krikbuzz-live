@@ -39,9 +39,9 @@ export function simulator(connectionString: string, seed?: number) {
     const random = seed === undefined ? Math.random : seeded(seed + match.lastSeq);
     const delivery = nextDelivery(balls, { batting: squad(innings.battingTeamId), bowling: squad(innings.bowlingTeamId) }, random);
 
-    const ball = await store.recordBall(matchId, innings.number, delivery, match.lastSeq);
     const name = (id: string) => players.find((p) => p.id === id)?.name ?? id;
-    const { text } = await db.commentary.create({ data: { ballId: ball.id, text: commentary(delivery, name) } });
+    const text = commentary(delivery, name);
+    const ball = await store.recordBall(matchId, innings.number, delivery, match.lastSeq, text);
     return { ball, commentary: text };
   };
 }

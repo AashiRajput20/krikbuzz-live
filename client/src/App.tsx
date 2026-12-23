@@ -1,7 +1,7 @@
 import { ListOrdered, Menu, MessageCircle, Radio, Share2, Target } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { ErrorState, Skeleton } from './components/ui';
-import { type Match, sampleMatch } from './data';
+import { EmptyState, ErrorState, Skeleton } from './components/ui';
+import { useLiveMatch } from './live';
 import { Admin, AuthForm, More, Profile } from './pages/Account';
 import BallFeed from './pages/BallFeed';
 import { Ask, Chat, Leaderboard, Predict } from './pages/Fans';
@@ -17,28 +17,17 @@ const tabs = [
 
 export default function App() {
   const [hash, setHash] = useState(location.hash);
-  const [match, setMatch] = useState<Match | null>(null);
-  const [failed, setFailed] = useState(false);
   const [toast, setToast] = useState('');
   const [attempt, setAttempt] = useState(0);
-  // Preview states with #live-error, #chat-empty, #leaderboard-empty
+  // Preview states with #chat-empty and #leaderboard-empty
   const [page = 'live', preview] = hash.slice(1).split('-').filter(Boolean);
+  const { match, status, ready } = useLiveMatch(attempt);
 
   useEffect(() => {
     const onChange = () => setHash(location.hash);
     addEventListener('hashchange', onChange);
     return () => removeEventListener('hashchange', onChange);
   }, []);
-
-  useEffect(() => {
-    setFailed(false);
-    setMatch(null);
-    const timer = setTimeout(() => {
-      if (preview === 'error') setFailed(true);
-      else setMatch(preview === 'empty' ? { ...sampleMatch, balls: [] } : sampleMatch);
-    }, 500);
-    return () => clearTimeout(timer);
-  }, [preview, attempt]);
 
   useEffect(() => {
     if (!toast) return;
@@ -62,7 +51,9 @@ export default function App() {
     <div className="min-h-screen pb-24 sm:pb-8">
       <header className="mx-auto flex max-w-5xl items-center gap-4 p-4">
         <span className="font-score text-2xl font-bold text-lime">Krikbuzz Live</span>
-        <span className="rounded border border-mist/40 px-2 text-xs text-mist">Sample data</span>
+        <span role="status" className="rounded border border-mist/40 px-2 text-xs text-mist">
+          {status === 'live' ? '● Live' : status === 'connecting' ? 'Connecting…' : 'Reconnecting…'}
+        </span>
         <button onClick={share} aria-label="Copy match link" className="ml-auto p-2"><Share2 aria-hidden /></button>
       </header>
 
@@ -76,9 +67,12 @@ export default function App() {
       </nav>
 
       <main className="mx-auto max-w-5xl p-4">
-        {failed ? <ErrorState onRetry={() => { location.hash = page; setAttempt((n) => n + 1); }} />
-          : !match ? <Skeleton />
-          : page === 'balls' ? <BallFeed balls={match.balls} />
+        {page === 'live' || page === 'balls' ? (
+          match ? (page === 'balls' ? <BallFeed balls={match.balls} /> : <MatchCentre match={match} />)
+          : status === 'reconnecting' ? <ErrorState onRetry={() => setAttempt((n) => n + 1)} />
+          : ready ? <EmptyState text="Waiting for the first ball. Start the simulator to see play." />
+          : <Skeleton />
+        )
           : page === 'predict' ? <Predict {...fan} />
           : page === 'leaderboard' ? <Leaderboard {...fan} />
           : page === 'chat' ? <Chat {...fan} />
@@ -87,8 +81,7 @@ export default function App() {
           : page === 'signup' ? <AuthForm signup notify={setToast} />
           : page === 'profile' ? <Profile />
           : page === 'admin' ? <Admin />
-          : page === 'more' ? <More />
-          : <MatchCentre match={match} />}
+          : <More />}
       </main>
 
       <div role="status" className="pointer-events-none fixed inset-x-0 bottom-24 z-20 flex justify-center">

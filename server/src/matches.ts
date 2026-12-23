@@ -42,7 +42,7 @@ export function matchStore(connectionString: string) {
       return db.ball.findMany({ where: { matchId, seq: { gt: since } }, orderBy: { seq: 'asc' }, take: 500 });
     },
 
-    recordBall(matchId: string, inningsNumber: number, delivery: Delivery, expectedSeq?: number) {
+    recordBall(matchId: string, inningsNumber: number, delivery: Delivery, expectedSeq?: number, text?: string) {
       const problem = deliveryError(delivery);
       if (problem) return Promise.reject(new RuleError(problem));
 
@@ -80,7 +80,7 @@ export function matchStore(connectionString: string) {
           teamOf(delivery.bowlerId) !== innings.bowlingTeamId
         ) throw new RuleError('Player is not in the right team');
 
-        return tx.ball.create({
+        const ball = await tx.ball.create({
           data: {
             ...delivery,
             matchId,
@@ -91,6 +91,8 @@ export function matchStore(connectionString: string) {
             isLegal: isLegal(delivery.extraType),
           },
         });
+        if (text) await tx.commentary.create({ data: { ballId: ball.id, text } });
+        return ball;
       });
     },
   };

@@ -25,7 +25,12 @@ export function nextPlayers(balls: Past[], { batting, bowling }: Squads) {
     if (isLegal(b.extraType) && ++legal % 6 === 0) [striker, nonStriker] = [nonStriker, striker];
   }
   const bowlers = bowling.slice(-5);
-  return { strikerId: striker, nonStrikerId: nonStriker, bowlerId: bowlers[Math.floor(legal / 6) % 5] };
+  const over = Math.floor(legal / 6);
+  const started = balls.find((b) => b.overNumber === over)?.bowlerId;
+  const last = balls.find((b) => b.overNumber === over - 1)?.bowlerId;
+  let bowlerId = started ?? bowlers[over % 5];
+  if (!started && bowlerId === last) bowlerId = bowlers[(over + 1) % 5];
+  return { strikerId: striker, nonStrikerId: nonStriker, bowlerId };
 }
 
 /** Seeded random numbers (mulberry32): the same seed gives the same match. */

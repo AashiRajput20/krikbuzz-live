@@ -37,7 +37,7 @@ export function Delivery({ result }: { result: string }) {
     : result === '4' || result === '6' ? 'bg-lime text-pitch'
     : 'bg-white/10 text-white';
   const label =
-    result === 'W' ? 'Wicket' : result === 'Wd' ? 'Wide' : `${result} runs`;
+    result === 'W' ? 'Wicket' : result === 'Wd' ? 'Wide' : result === 'Nb' ? 'No-ball' : `${result} runs`;
   return (
     <span role="img" aria-label={label} className={`grid size-10 shrink-0 place-content-center rounded-full font-bold ${tone}`}>
       {result}
