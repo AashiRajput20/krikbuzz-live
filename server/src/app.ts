@@ -1,12 +1,12 @@
 import express, { type ErrorRequestHandler } from 'express';
 import type { HealthResponse } from '../../shared/src/types';
 import { authTools } from './auth';
-import type { MatchStore } from './matches';
+import { type MatchStore, RuleError } from './matches';
 import type { UserStore } from './users';
 
-type Deps = { users: UserStore; jwtSecret: string; matches?: MatchStore };
+type Deps = { users: UserStore; jwtSecret: string; matches?: MatchStore; simulate?: (matchId: string) => Promise<object | null> };
 
-export function createApp({ users, jwtSecret, matches }: Deps) {
+export function createApp({ users, jwtSecret, matches, simulate }: Deps) {
   const app = express();
   app.disable('x-powered-by');
   if (process.env.VERCEL) app.set('trust proxy', 1);
@@ -38,6 +38,19 @@ export function createApp({ users, jwtSecret, matches }: Deps) {
       const balls = await matches.ballsSince(String(req.params.id), Number(raw));
       if (!balls) return void res.status(404).json({ error: 'Match not found' });
       res.json({ balls });
+    });
+  }
+
+  if (simulate) {
+    app.post('/api/matches/:id/simulate', auth.requireAuth, auth.requireAdmin, async (req, res) => {
+      try {
+        const result = await simulate(String(req.params.id));
+        if (!result) return void res.status(404).json({ error: 'Match not found' });
+        res.status(201).json(result);
+      } catch (error) {
+        if (!(error instanceof RuleError)) throw error;
+        res.status(409).json({ error: error.message });
+      }
     });
   }
 

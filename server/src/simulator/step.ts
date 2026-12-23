@@ -1,0 +1,47 @@
+import { scoreboard } from '../cricket/rules';
+import { getDb } from '../db';
+import { matchStore } from '../matches';
+import { commentary, inningsOver, nextDelivery, seeded } from './engine';
+
+export function simulator(connectionString: string, seed?: number) {
+  const db = getDb(connectionString);
+  const store = matchStore(connectionString);
+
+  /** Records one delivery, starting a new innings first when needed. */
+  return async function step(matchId: string) {
+    const match = await db.match.findUnique({ where: { id: matchId } });
+    if (!match) return null;
+    let innings = await db.innings.findFirstOrThrow({ where: { matchId }, orderBy: { number: 'desc' } });
+    const inningsBalls = (number: number) =>
+      db.ball.findMany({ where: { matchId, inningsNumber: number }, orderBy: { seq: 'asc' } });
+    let balls = await inningsBalls(innings.number);
+
+    // Even innings chase the score of the innings before
+    const target = innings.number % 2 === 0 ? scoreboard(await inningsBalls(innings.number - 1)).runs + 1 : undefined;
+    if (inningsOver(balls, match.maxOvers, target)) {
+      const number = innings.number + 1;
+      innings = await db.innings.upsert({
+        where: { matchId_number: { matchId, number } },
+        create: { matchId, number, battingTeamId: innings.bowlingTeamId, bowlingTeamId: innings.battingTeamId },
+        update: {},
+      });
+      balls = [];
+    }
+
+    const players = await db.player.findMany({
+      where: { teamId: { in: [innings.battingTeamId, innings.bowlingTeamId] } },
+    });
+    const squad = (teamId: string) =>
+      players
+        .filter((p) => p.teamId === teamId)
+        .map((p) => p.id)
+        .sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
+    const random = seed === undefined ? Math.random : seeded(seed + match.lastSeq);
+    const delivery = nextDelivery(balls, { batting: squad(innings.battingTeamId), bowling: squad(innings.bowlingTeamId) }, random);
+
+    const ball = await store.recordBall(matchId, innings.number, delivery, match.lastSeq);
+    const name = (id: string) => players.find((p) => p.id === id)?.name ?? id;
+    const { text } = await db.commentary.create({ data: { ballId: ball.id, text: commentary(delivery, name) } });
+    return { ball, commentary: text };
+  };
+}

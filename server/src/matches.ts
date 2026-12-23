@@ -12,8 +12,13 @@ export function matchStore(connectionString: string) {
       const team = (id: string) => teams.find((t) => t.id === id);
       return Promise.all(
         matches.map(async (m) => {
-          const innings = await db.innings.findMany({ where: { matchId: m.id }, orderBy: { number: 'asc' } });
-          const balls = await db.ball.findMany({ where: { matchId: m.id }, orderBy: { seq: 'asc' } });
+          // Only the latest two innings, so the response stays small as the demo loops
+          const latest = await db.innings.findMany({ where: { matchId: m.id }, orderBy: { number: 'desc' }, take: 2 });
+          const innings = latest.reverse();
+          const balls = await db.ball.findMany({
+            where: { matchId: m.id, inningsNumber: { in: innings.map((i) => i.number) } },
+            orderBy: { seq: 'asc' },
+          });
           return {
             id: m.id,
             status: m.status,
@@ -37,13 +42,17 @@ export function matchStore(connectionString: string) {
       return db.ball.findMany({ where: { matchId, seq: { gt: since } }, orderBy: { seq: 'asc' }, take: 500 });
     },
 
-    recordBall(matchId: string, inningsNumber: number, delivery: Delivery) {
+    recordBall(matchId: string, inningsNumber: number, delivery: Delivery, expectedSeq?: number) {
       const problem = deliveryError(delivery);
       if (problem) return Promise.reject(new RuleError(problem));
 
       return db.$transaction(async (tx) => {
         // Incrementing first locks the match row, so concurrent writers queue up here
         const match = await tx.match.update({ where: { id: matchId }, data: { lastSeq: { increment: 1 } } });
+        // Stops a second writer from saving a ball worked out from old data
+        if (expectedSeq !== undefined && match.lastSeq !== expectedSeq + 1) {
+          throw new RuleError('The match moved on. Try again.');
+        }
         const key = { matchId_number: { matchId, number: inningsNumber } };
         const innings = await tx.innings.findUnique({ where: key });
         if (!innings) throw new RuleError('Innings not found');

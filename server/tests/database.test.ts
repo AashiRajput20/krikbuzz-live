@@ -10,6 +10,7 @@ describe.skipIf(!url)('match store on PostgreSQL', () => {
 
   beforeAll(async () => {
     await getDb(url!).ball.deleteMany({ where: { matchId: 'demo' } });
+    await getDb(url!).innings.deleteMany({ where: { matchId: 'demo', number: { gt: 1 } } });
     await getDb(url!).match.update({ where: { id: 'demo' }, data: { lastSeq: 0 } });
   });
 
