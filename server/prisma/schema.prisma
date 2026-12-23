@@ -1,0 +1,138 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  FAN
+  ADMIN
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  displayName  String
+  passwordHash String
+  role         Role     @default(FAN)
+  createdAt    DateTime @default(now())
+}
+enum MatchStatus {
+  SCHEDULED
+  LIVE
+  COMPLETE
+}
+
+enum ExtraType {
+  NONE
+  WIDE
+  NO_BALL
+  BYE
+  LEG_BYE
+}
+
+enum WicketType {
+  BOWLED
+  CAUGHT
+  LBW
+  RUN_OUT
+  STUMPED
+  HIT_WICKET
+}
+
+model Team {
+  id      String   @id
+  name    String
+  code    String
+  players Player[]
+}
+
+model Player {
+  id     String @id
+  name   String
+  teamId String
+  team   Team   @relation(fields: [teamId], references: [id])
+}
+
+model Match {
+  id         String      @id
+  homeTeamId String
+  awayTeamId String
+  status     MatchStatus @default(SCHEDULED)
+  maxOvers   Int         @default(20)
+  lastSeq    Int         @default(0)
+  createdAt  DateTime    @default(now())
+}
+
+model Innings {
+  matchId       String
+  number        Int
+  battingTeamId String
+  bowlingTeamId String
+
+  @@id([matchId, number])
+}
+
+model Ball {
+  id            String      @id @default(uuid())
+  matchId       String
+  inningsNumber Int
+  seq           Int
+  overNumber    Int
+  ballNumber    Int
+  strikerId     String
+  nonStrikerId  String
+  bowlerId      String
+  runsOffBat    Int
+  extraType     ExtraType   @default(NONE)
+  extraRuns     Int         @default(0)
+  wicketType    WicketType?
+  dismissedId   String?
+  isLegal       Boolean
+  createdAt     DateTime    @default(now())
+
+  @@unique([matchId, seq])
+  @@index([matchId, inningsNumber, seq])
+}
+
+model Prediction {
+  id            String   @id @default(uuid())
+  matchId       String
+  inningsNumber Int
+  overNumber    Int
+  userId        String
+  bucket        String
+  points        Int?
+  createdAt     DateTime @default(now())
+
+  @@unique([matchId, inningsNumber, overNumber, userId])
+}
+
+model ChatMessage {
+  id        String   @id @default(uuid())
+  matchId   String
+  userId    String
+  text      String   @db.VarChar(500)
+  createdAt DateTime @default(now())
+
+  @@index([matchId, createdAt])
+}
+
+model Commentary {
+  id        String   @id @default(uuid())
+  ballId    String   @unique
+  text      String
+  createdAt DateTime @default(now())
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  ballId    String
+  createdAt DateTime @default(now())
+
+  @@unique([userId, ballId])
+}
