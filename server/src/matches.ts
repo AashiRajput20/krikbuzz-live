@@ -1,6 +1,6 @@
 import { deliveryError, type Delivery, isLegal, scoreboard } from './cricket/rules';
 import { getDb } from './db';
-
+import { scoreOver } from './predictions';
 export class RuleError extends Error {}
 
 export function matchStore(connectionString: string) {
@@ -92,6 +92,10 @@ export function matchStore(connectionString: string) {
           },
         });
         if (text) await tx.commentary.create({ data: { ballId: ball.id, text } });
+        if (ball.isLegal && (score.legalBalls + 1) % 6 === 0) {
+          const inOver = [...previous.filter((b) => b.overNumber === overNumber), ball];
+          await scoreOver(tx, matchId, { inningsNumber, overNumber }, scoreboard(inOver).runs);
+        }
         return ball;
       });
     },

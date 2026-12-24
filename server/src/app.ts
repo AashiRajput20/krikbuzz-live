@@ -3,17 +3,20 @@ import type { HealthResponse } from '../../shared/src/types';
 import { authTools } from './auth';
 import { type MatchStore, RuleError } from './matches';
 import type { UserStore } from './users';
+import { type PredictionStore, predictionRoutes } from './predictions';
 
-type Deps = { users: UserStore; jwtSecret: string; matches?: MatchStore; simulate?: (matchId: string) => Promise<object | null> };
+type Deps = { users: UserStore; jwtSecret: string; matches?: MatchStore; simulate?: (matchId: string) => Promise<object | null>, predictions?: PredictionStore; };
 
-export function createApp({ users, jwtSecret, matches, simulate }: Deps) {
+export function createApp({ users, jwtSecret, matches, simulate, predictions }: Deps) {
   const app = express();
   app.disable('x-powered-by');
   if (process.env.VERCEL) app.set('trust proxy', 1);
   app.use(express.json({ limit: '10kb' }));
 
   const auth = authTools(users, jwtSecret);
+  if (predictions) app.use('/api/matches', predictionRoutes(predictions, auth.requireAuth));
   app.use('/api/auth', auth.router);
+  
 
   app.get('/api/health', async (_req, res) => {
     const database = await users.ping().then(() => 'up' as const, () => 'down' as const);

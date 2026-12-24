@@ -6,6 +6,7 @@ import { notifier } from './realtime/notify';
 import { ballSource } from './realtime/source';
 import { simulator } from './simulator/step';
 import { prismaUserStore } from './users';
+import { predictionStore } from './predictions';
 
 const { port, databaseUrl, jwtSecret } = loadConfig();
 const hub = createHub(ballSource(databaseUrl));
@@ -17,6 +18,7 @@ const app = createApp({
   users: prismaUserStore(databaseUrl),
   jwtSecret,
   matches: matchStore(databaseUrl),
+  predictions: predictionStore(databaseUrl),
   async simulate(matchId) {
     const result = await step(matchId);
     if (result) {

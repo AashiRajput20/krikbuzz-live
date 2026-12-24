@@ -4,8 +4,9 @@ import { EmptyState, ErrorState, Skeleton } from './components/ui';
 import { useLiveMatch } from './live';
 import { Admin, AuthForm, More, Profile } from './pages/Account';
 import BallFeed from './pages/BallFeed';
-import { Ask, Chat, Leaderboard, Predict } from './pages/Fans';
+import { Ask, Chat } from './pages/Fans';
 import MatchCentre from './pages/MatchCentre';
+import { Leaderboard, Predict } from './pages/Predictions';
 
 const tabs = [
   { id: 'live', label: 'Live', Icon: Radio },
@@ -37,6 +38,9 @@ export default function App() {
 
   const fan = { empty: preview === 'empty', notify: setToast };
   const activeTab = tabs.some((t) => t.id === page) || page === 'live' ? page : 'more';
+  // Changes when an over starts or ends, which is when picks and points change
+  const legal = match?.batting.legalBalls ?? 0;
+  const refresh = `${match?.status}-${Math.floor(legal / 6)}-${Math.ceil(legal / 6)}`;
 
   async function share() {
     try {
@@ -73,8 +77,8 @@ export default function App() {
           : ready ? <EmptyState text="Waiting for the first ball. Start the simulator to see play." />
           : <Skeleton />
         )
-          : page === 'predict' ? <Predict {...fan} />
-          : page === 'leaderboard' ? <Leaderboard {...fan} />
+          : page === 'predict' ? <Predict refresh={refresh} notify={setToast} />
+          : page === 'leaderboard' ? <Leaderboard refresh={refresh} notify={setToast} />
           : page === 'chat' ? <Chat {...fan} />
           : page === 'ask' ? <Ask {...fan} />
           : page === 'login' ? <AuthForm notify={setToast} />

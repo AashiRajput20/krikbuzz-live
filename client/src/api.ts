@@ -36,3 +36,9 @@ export function useSession() {
   };
   return { user, logout };
 }
+/** A request that carries the login token. Passing a body makes it a POST. */
+export function authed<T>(path: string, body?: object) {
+  const headers: Record<string, string> = { Authorization: `Bearer ${localStorage.getItem(KEY) ?? ''}` };
+  if (body) headers['Content-Type'] = 'application/json';
+  return call<T>(path, { method: body ? 'POST' : 'GET', headers, body: body && JSON.stringify(body) });
+}
