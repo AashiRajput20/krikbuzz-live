@@ -1,14 +1,24 @@
 @import url('https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Barlow+Condensed:wght@700&display=swap');
 @import "tailwindcss";
 
+/* Names kept so no component needs changing: pitch = page, turf = card, lime = accent */
 @theme {
-  --color-pitch: #06291d;
-  --color-turf: #0d3b2a;
-  --color-lime: #c6f432;
-  --color-mist: #a9c7b8;
+  --color-pitch: #080755;
+  --color-turf: #060e88;
+  --color-lime: #f0b4ea;
+  --color-mist: #d3d0f5;
   --font-sans: 'Barlow', system-ui, sans-serif;
   --font-score: 'Barlow Condensed', system-ui, sans-serif;
 }
 
-body { @apply bg-pitch text-white; }
+body {
+  @apply text-white;
+  background: linear-gradient(160deg, #080755 40%, #060e88 70%, #5f248c) fixed;
+}
+section[aria-label="Scoreboard"] {
+  background: linear-gradient(135deg, #060e88, #5f248c 55%, #862478);
+}
+section[aria-label="Players"], section[aria-labelledby="recent"] {
+  background: linear-gradient(160deg, #060e88, #5f248c);
+}
 :focus-visible { outline: 3px solid var(--color-lime); outline-offset: 2px; }

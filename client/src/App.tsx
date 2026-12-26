@@ -4,10 +4,10 @@ import { EmptyState, ErrorState, Skeleton } from './components/ui';
 import { useLiveMatch } from './live';
 import { Admin, AuthForm, More, Profile } from './pages/Account';
 import BallFeed from './pages/BallFeed';
+import Chat from './pages/Chat';
 import { Ask } from './pages/Fans';
 import MatchCentre from './pages/MatchCentre';
 import { Leaderboard, Predict } from './pages/Predictions';
-import Chat from './pages/Chat';
 
 const tabs = [
   { id: 'live', label: 'Live', Icon: Radio },
@@ -21,8 +21,7 @@ export default function App() {
   const [hash, setHash] = useState(location.hash);
   const [toast, setToast] = useState('');
   const [attempt, setAttempt] = useState(0);
-  // Preview states with #chat-empty and #leaderboard-empty
-  const [page = 'live', preview] = hash.slice(1).split('-').filter(Boolean);
+  const page = hash.slice(1) || 'live';
   const { match, status, ready } = useLiveMatch(attempt);
 
   useEffect(() => {
@@ -37,8 +36,8 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [toast]);
 
-  const fan = { empty: preview === 'empty', notify: setToast };
   const activeTab = tabs.some((t) => t.id === page) || page === 'live' ? page : 'more';
+
   // Changes when an over starts or ends, which is when picks and points change
   const legal = match?.batting.legalBalls ?? 0;
   const refresh = `${match?.status}-${Math.floor(legal / 6)}-${Math.ceil(legal / 6)}`;
