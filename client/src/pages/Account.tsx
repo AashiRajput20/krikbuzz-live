@@ -61,25 +61,6 @@ export function Profile() {
   );
 }
 
-export function Admin() {
-  const { user } = useSession();
-  if (user === undefined) return <p role="status" className={card}>Checking access…</p>;
-  if (user?.role !== 'ADMIN') return <p className={card}>This page is for admins only.</p>;
-  return (
-    <section className={card}>
-      <h1 className="text-2xl font-bold">Admin dashboard</h1>
-      <p className="text-mist">Layout preview only. Controls arrive in Phase 11.</p>
-      <dl className="grid grid-cols-2 gap-3">
-        {['Connected fans', 'WebSocket health', 'Moderation events', 'API health'].map((label) => (
-          <div key={label} className={link}><dt className="text-sm text-mist">{label}</dt><dd>Not available</dd></div>
-        ))}
-      </dl>
-      {['Start simulator', 'Stop simulator', 'Simulate one ball'].map((label) => (
-        <button key={label} disabled className={button}>{label}</button>
-      ))}
-    </section>
-  );
-}
 
 export function More() {
   const items = [['leaderboard', 'Leaderboard'], ['ask', 'Ask the Match'], ['profile', 'Profile'], ['login', 'Log in'], ['signup', 'Sign up'], ['admin', 'Admin']];

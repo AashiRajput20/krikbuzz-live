@@ -108,6 +108,7 @@ export function createHub(source: EventSource, { pollMs = 500, heartbeatMs = 15_
       });
     },
     wake: (matchId: string) => void pump(matchId),
+    fans: () => [...rooms.values()].reduce((n, room) => n + room.clients.size, 0),
     watching: () => [...rooms.values()].some((r) => r.clients.size > 0),
     close() {
       clearInterval(poll);

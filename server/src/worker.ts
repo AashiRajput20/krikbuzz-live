@@ -12,11 +12,13 @@ console.log('Simulator running. Press Ctrl+C to stop.');
 for (;;) {
   const started = Date.now();
   try {
-    const result = await step('demo');
+    const result = await step('demo',true);
     if (!result) throw new Error('No demo match. Run npm run db:seed -w server');
-    const { ball } = result;
-    redis.publish('demo');
-    console.log(`#${ball.seq} [${ball.inningsNumber}] ${ball.overNumber}.${ball.ballNumber} ${result.commentary}`);
+    if (result.ball) {
+      const { ball } = result;
+      redis.publish('demo');
+      console.log(`#${ball.seq} [${ball.inningsNumber}] ${ball.overNumber}.${ball.ballNumber} ${result.commentary}`);
+    }
   } catch (error) {
     console.error('Delivery failed, retrying:', error instanceof Error ? error.message : error);
   }

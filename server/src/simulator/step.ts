@@ -8,9 +8,11 @@ export function simulator(connectionString: string, seed?: number) {
   const store = matchStore(connectionString);
 
   /** Records one delivery, starting a new innings first when needed. */
-  return async function step(matchId: string) {
+  return async function step(matchId: string,auto = false) {
     const match = await db.match.findUnique({ where: { id: matchId } });
     if (!match) return null;
+    // Stopping in the dashboard pauses automatic play; an admin can still bowl one ball
+    if (auto && match.status !== 'LIVE') return { paused: true as const };
     let innings = await db.innings.findFirstOrThrow({ where: { matchId }, orderBy: { number: 'desc' } });
     const inningsBalls = (number: number) =>
       db.ball.findMany({ where: { matchId, inningsNumber: number }, orderBy: { seq: 'asc' } });

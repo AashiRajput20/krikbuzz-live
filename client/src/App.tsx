@@ -3,12 +3,13 @@ import { useCallback, useEffect, useState } from 'react';
 import { EmptyState, ErrorState, Skeleton } from './components/ui';
 import { useLiveMatch } from './live';
 import { useScorecard } from './offline';
-import { Admin, AuthForm, More, Profile } from './pages/Account';
+import { AuthForm, More, Profile } from './pages/Account';
 import BallFeed from './pages/BallFeed';
 import Chat from './pages/Chat';
 import { Ask } from './pages/Fans';
 import MatchCentre from './pages/MatchCentre';
 import { Leaderboard, Predict } from './pages/Predictions';
+import Admin from './pages/Admin';
 
 const tabs = [
   { id: 'live', label: 'Live', Icon: Radio },
@@ -92,7 +93,7 @@ export default function App() {
           : page === 'login' ? <AuthForm notify={setToast} />
           : page === 'signup' ? <AuthForm signup notify={setToast} />
           : page === 'profile' ? <Profile />
-          : page === 'admin' ? <Admin />
+          : page === 'admin' ? <Admin notify={setToast} />
           : <More />}
       </main>
 

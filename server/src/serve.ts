@@ -5,7 +5,7 @@ type Options = {
   port: number;
   databaseUrl: string;
   hub: { attach(server: Server): void; wake(matchId: string): void; watching(): boolean };
-  step: (matchId: string) => Promise<unknown>;
+  step: (matchId: string, auto?: boolean) => Promise<unknown>;
 };
 
 /** Listens locally. On Vercel the platform drives the exported server instead. */
@@ -26,7 +26,7 @@ export function serve(server: Server, { port, databaseUrl, hub, step }: Options)
       const last = await db.ball.findFirst({ where: { matchId: 'demo' }, orderBy: { seq: 'desc' } });
       // Another instance may have just bowled
       if (!last || Date.now() - last.createdAt.getTime() >= 2300) {
-        await step('demo');
+        await step('demo',true);
         hub.wake('demo');
       }
     } catch (error) {

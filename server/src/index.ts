@@ -13,6 +13,7 @@ import { chatStore, createChatHub } from './chat/chat';
 import { chatLimiter } from './chat/limiter';
 import { moderator } from './chat/moderation';
 import { askService } from './ask';
+import { adminRoutes } from './admin';
 
 const { port, databaseUrl, jwtSecret } = loadConfig();
 const hub = createHub(ballSource(databaseUrl));
@@ -25,6 +26,7 @@ const chatHub = createChatHub(messages);
 
 const app = createApp({
   ask: askService(databaseUrl),
+  admin: adminRoutes(databaseUrl, hub.fans),
   chat: { store: messages, moderate: moderator(), allow: chatLimiter(), publish: chatHub.publish },
   users: prismaUserStore(databaseUrl),
   jwtSecret,

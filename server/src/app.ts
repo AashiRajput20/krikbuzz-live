@@ -1,4 +1,4 @@
-import express, { type ErrorRequestHandler } from 'express';
+import express, { type ErrorRequestHandler, type Router } from 'express';
 import type { HealthResponse } from '../../shared/src/types';
 import { authTools } from './auth';
 import { type MatchStore, RuleError } from './matches';
@@ -7,9 +7,9 @@ import { type PredictionStore, predictionRoutes } from './predictions';
 import { type ChatDeps, chatRoutes } from './chat/chat';
 import { type Ask, askRoutes } from './ask';
 
-type Deps = { users: UserStore; jwtSecret: string; matches?: MatchStore; simulate?: (matchId: string) => Promise<object | null>, predictions?: PredictionStore; chat?: ChatDeps; ask?: Ask; };
+type Deps = { users: UserStore; jwtSecret: string; matches?: MatchStore; simulate?: (matchId: string) => Promise<object | null>, predictions?: PredictionStore; chat?: ChatDeps; ask?: Ask; admin?: Router;};
 
-export function createApp({ users, jwtSecret, matches, simulate, predictions, chat, ask }: Deps) {
+export function createApp({ users, jwtSecret, matches, simulate, predictions, chat, ask, admin }: Deps) {
   const app = express();
   app.disable('x-powered-by');
   if (process.env.VERCEL) app.set('trust proxy', 1);
@@ -19,6 +19,7 @@ export function createApp({ users, jwtSecret, matches, simulate, predictions, ch
   if (predictions) app.use('/api/matches', predictionRoutes(predictions, auth.requireAuth));
   if (chat) app.use('/api/matches', chatRoutes(chat, auth.requireAuth));
   if (ask) app.use('/api/matches', askRoutes(ask,))
+  if (admin) app.use('/api/admin', auth.requireAuth, auth.requireAdmin, admin);
   app.use('/api/auth', auth.router);
   
 
