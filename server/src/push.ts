@@ -37,7 +37,13 @@ type Send = (s: Subscription, payload: string) => Promise<unknown>;
 export function pushSender(): Send | undefined {
   const { VAPID_PUBLIC_KEY: publicKey, VAPID_PRIVATE_KEY: privateKey, VAPID_SUBJECT: subject } = process.env;
   if (!publicKey || !privateKey || !subject) return undefined;
-  webpush.setVapidDetails(subject, publicKey, privateKey);
+  try {
+    webpush.setVapidDetails(subject, publicKey, privateKey);
+  } catch (error) {
+    // Alerts are optional: scores must keep working
+    console.error('Alerts disabled, check the VAPID settings:', error instanceof Error ? error.message : error);
+    return undefined;
+  }
   return (s, payload) =>
     webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, { TTL: 60, timeout: 5000 });
 }
