@@ -65,7 +65,11 @@ export function Profile() {
 
 
 export function More() {
-  const items = [['leaderboard', 'Leaderboard'], ['ask', 'Ask the Match'], ['profile', 'Profile'], ['login', 'Log in'], ['signup', 'Sign up'], ['admin', 'Admin']];
+  const { user } = useSession();
+  if (user === undefined) return <p role="status" className={card}>Loading…</p>;
+  const items = user
+    ? [['profile', 'Profile'], ...(user.role === 'ADMIN' ? [['admin', 'Admin']] : [])]
+    : [['login', 'Log in'], ['signup', 'Sign up']];
   return (
     <nav aria-label="More pages" className={card}>
       <h1 className="text-2xl font-bold">More</h1>
