@@ -1,6 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
+  "regions": ["syd1"],  
   "buildCommand": "npm run build && npm run bundle -w server",
   "outputDirectory": "client/dist",
   "functions": { "api/server.js": { "maxDuration": 300 } },
