@@ -1,5 +1,6 @@
 import { type FormEvent, useState } from 'react';
 import { authenticate, useSession } from '../api';
+import Alerts from './Alerts';
 
 type Notify = { notify: (text: string) => void };
 const card = 'mx-auto max-w-md space-y-4 rounded-2xl bg-turf p-5';
@@ -49,6 +50,7 @@ export function Profile() {
         <>
           <p>{user.displayName}<span className="block text-mist">{user.email}</span></p>
           <p className="text-mist">Role: {user.role}</p>
+          <Alerts />
           <button onClick={logout} className={button}>Log out</button>
         </>
       ) : (

@@ -2,10 +2,13 @@ import { scoreboard } from '../cricket/rules';
 import { getDb } from '../db';
 import { matchStore } from '../matches';
 import { commentary, inningsOver, nextDelivery, seeded } from './engine';
+import { pushSender, pushStore, sendWicketAlert } from '../push';
 
 export function simulator(connectionString: string, seed?: number) {
   const db = getDb(connectionString);
   const store = matchStore(connectionString);
+  const send = pushSender();
+  const subscribers = pushStore(connectionString);
 
   /** Records one delivery, starting a new innings first when needed. */
   return async function step(matchId: string,auto = false) {
@@ -44,6 +47,10 @@ export function simulator(connectionString: string, seed?: number) {
     const name = (id: string) => players.find((p) => p.id === id)?.name ?? id;
     const text = commentary(delivery, name);
     const ball = await store.recordBall(matchId, innings.number, delivery, match.lastSeq, text);
+    // Not awaited: notifications must never delay the ball
+    if (send && ball.wicketType) {
+      void sendWicketAlert(subscribers, send, ball.id, text).catch((error) => console.error('Alerts failed:', error.message));
+    }
     return { ball, commentary: text };
   };
 }

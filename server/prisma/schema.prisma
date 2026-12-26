@@ -136,3 +136,12 @@ model Notification {
 
   @@unique([userId, ballId])
 }
+model PushSubscription {
+  endpoint  String   @id
+  userId    String
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}

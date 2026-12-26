@@ -6,10 +6,12 @@ import type { UserStore } from './users';
 import { type PredictionStore, predictionRoutes } from './predictions';
 import { type ChatDeps, chatRoutes } from './chat/chat';
 import { type Ask, askRoutes } from './ask';
+import { type PushStore, pushRoutes } from './push';
 
-type Deps = { users: UserStore; jwtSecret: string; matches?: MatchStore; simulate?: (matchId: string) => Promise<object | null>, predictions?: PredictionStore; chat?: ChatDeps; ask?: Ask; admin?: Router;};
 
-export function createApp({ users, jwtSecret, matches, simulate, predictions, chat, ask, admin }: Deps) {
+type Deps = { users: UserStore; jwtSecret: string; matches?: MatchStore; simulate?: (matchId: string) => Promise<object | null>, predictions?: PredictionStore; chat?: ChatDeps; ask?: Ask; admin?: Router; push?: PushStore };
+
+export function createApp({ users, jwtSecret, matches, simulate, predictions, chat, ask, admin, push }: Deps) {
   const app = express();
   app.disable('x-powered-by');
   if (process.env.VERCEL) app.set('trust proxy', 1);
@@ -20,6 +22,7 @@ export function createApp({ users, jwtSecret, matches, simulate, predictions, ch
   if (chat) app.use('/api/matches', chatRoutes(chat, auth.requireAuth));
   if (ask) app.use('/api/matches', askRoutes(ask,))
   if (admin) app.use('/api/admin', auth.requireAuth, auth.requireAdmin, admin);
+  if (push) app.use('/api/push', pushRoutes(push, auth.requireAuth));
   app.use('/api/auth', auth.router);
   
 

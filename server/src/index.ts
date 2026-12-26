@@ -14,6 +14,7 @@ import { chatLimiter } from './chat/limiter';
 import { moderator } from './chat/moderation';
 import { askService } from './ask';
 import { adminRoutes } from './admin';
+import { pushStore } from './push';
 
 const { port, databaseUrl, jwtSecret } = loadConfig();
 const hub = createHub(ballSource(databaseUrl));
@@ -32,6 +33,7 @@ const app = createApp({
   jwtSecret,
   matches: matchStore(databaseUrl),
   predictions: predictionStore(databaseUrl),
+  push: pushStore(databaseUrl),
   async simulate(matchId) {
     const result = await step(matchId);
     if (result) {
