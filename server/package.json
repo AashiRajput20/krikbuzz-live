@@ -10,7 +10,8 @@
     "db:migrate": "prisma migrate deploy",
     "postinstall": "prisma generate",
     "db:seed": "tsx src/seed.ts",
-    "simulate": "tsx src/worker.ts"
+    "simulate": "tsx src/worker.ts",
+    "bundle": "esbuild src/index.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/server.js"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",
@@ -30,6 +31,7 @@
     "@types/node": "^24.0.0",
     "@types/supertest": "^7.2.0",
     "@types/ws": "^8.18.2",
+    "esbuild": "^0.28.2",
     "prisma": "7.10.1",
     "supertest": "^7.2.0",
     "tsx": "^4.20.0",

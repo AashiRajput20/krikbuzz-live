@@ -7,6 +7,8 @@ import { ballSource } from './realtime/source';
 import { simulator } from './simulator/step';
 import { prismaUserStore } from './users';
 import { predictionStore } from './predictions';
+import { createServer } from 'node:http';
+import { serve } from './serve';
 
 const { port, databaseUrl, jwtSecret } = loadConfig();
 const hub = createHub(ballSource(databaseUrl));
@@ -29,8 +31,6 @@ const app = createApp({
   },
 });
 
-const server = app.listen(port, (error) => {
-  if (error) throw error;
-  console.log(`API listening on http://localhost:${port}`);
-});
-hub.attach(server);
+const server = createServer(app);
+serve(server, { port, databaseUrl, hub, step });
+export default server;
