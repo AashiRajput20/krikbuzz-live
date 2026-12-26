@@ -1,7 +1,8 @@
 import { ListOrdered, Menu, MessageCircle, Radio, Share2, Target } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { EmptyState, ErrorState, Skeleton } from './components/ui';
 import { useLiveMatch } from './live';
+import { useScorecard } from './offline';
 import { Admin, AuthForm, More, Profile } from './pages/Account';
 import BallFeed from './pages/BallFeed';
 import Chat from './pages/Chat';
@@ -23,6 +24,8 @@ export default function App() {
   const [attempt, setAttempt] = useState(0);
   const page = hash.slice(1) || 'live';
   const { match, status, ready } = useLiveMatch(attempt);
+  const reconnect = useCallback(() => setAttempt((n) => n + 1), []);
+  const { view, notice, online } = useScorecard(match, status, reconnect);
 
   useEffect(() => {
     const onChange = () => setHash(location.hash);
@@ -56,7 +59,7 @@ export default function App() {
       <header className="mx-auto flex max-w-5xl items-center gap-4 p-4">
         <span className="font-score text-2xl font-bold text-lime">Krikbuzz Live</span>
         <span role="status" className="rounded border border-mist/40 px-2 text-xs text-mist">
-          {status === 'live' ? '● Live' : status === 'connecting' ? 'Connecting…' : 'Reconnecting…'}
+          {!online ? 'Offline' : status === 'live' ? '● Live' : status === 'connecting' ? 'Connecting…' : 'Reconnecting…'}
         </span>
         <button onClick={share} aria-label="Copy match link" className="ml-auto p-2"><Share2 aria-hidden /></button>
       </header>
@@ -72,8 +75,13 @@ export default function App() {
 
       <main className="mx-auto max-w-5xl p-4">
         {page === 'live' || page === 'balls' ? (
-          match ? (page === 'balls' ? <BallFeed balls={match.balls} /> : <MatchCentre match={match} />)
-          : status === 'reconnecting' ? <ErrorState onRetry={() => setAttempt((n) => n + 1)} />
+          view ? (
+            <>
+              {notice && <p role="alert" className="mb-3 rounded-lg bg-white p-3 font-semibold text-pitch">{notice}</p>}
+              {page === 'balls' ? <BallFeed balls={view.balls} /> : <MatchCentre match={view} />}
+            </>
+          )
+          : status === 'reconnecting' ? <ErrorState onRetry={reconnect} />
           : ready ? <EmptyState text="Waiting for the first ball. Start the simulator to see play." />
           : <Skeleton />
         )
