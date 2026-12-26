@@ -81,7 +81,7 @@ export default function App() {
           : page === 'predict' ? <Predict refresh={refresh} notify={setToast} />
           : page === 'leaderboard' ? <Leaderboard refresh={refresh} notify={setToast} />
           : page === 'chat' ? <Chat />
-          : page === 'ask' ? <Ask {...fan} />
+          : page === 'ask' ? <Ask />
           : page === 'login' ? <AuthForm notify={setToast} />
           : page === 'signup' ? <AuthForm signup notify={setToast} />
           : page === 'profile' ? <Profile />
