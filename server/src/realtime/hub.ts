@@ -97,6 +97,7 @@ export function createHub(source: EventSource, { pollMs = 500, heartbeatMs = 15_
     attach(server: Server) {
       server.on('upgrade', (req, socket, head) => {
         const url = new URL(req.url ?? '/', 'http://localhost');
+        if (url.pathname === '/ws/chat') return; // the chat hub handles this        
         if (url.pathname !== '/ws') return socket.destroy();
         wss.handleUpgrade(req, socket, head, (ws) => {
           join(ws, url).catch((error) => {

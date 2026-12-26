@@ -4,10 +4,11 @@ import { authTools } from './auth';
 import { type MatchStore, RuleError } from './matches';
 import type { UserStore } from './users';
 import { type PredictionStore, predictionRoutes } from './predictions';
+import { type ChatDeps, chatRoutes } from './chat/chat';
 
-type Deps = { users: UserStore; jwtSecret: string; matches?: MatchStore; simulate?: (matchId: string) => Promise<object | null>, predictions?: PredictionStore; };
+type Deps = { users: UserStore; jwtSecret: string; matches?: MatchStore; simulate?: (matchId: string) => Promise<object | null>, predictions?: PredictionStore; chat?: ChatDeps; };
 
-export function createApp({ users, jwtSecret, matches, simulate, predictions }: Deps) {
+export function createApp({ users, jwtSecret, matches, simulate, predictions, chat }: Deps) {
   const app = express();
   app.disable('x-powered-by');
   if (process.env.VERCEL) app.set('trust proxy', 1);
@@ -15,6 +16,7 @@ export function createApp({ users, jwtSecret, matches, simulate, predictions }: 
 
   const auth = authTools(users, jwtSecret);
   if (predictions) app.use('/api/matches', predictionRoutes(predictions, auth.requireAuth));
+  if (chat) app.use('/api/matches', chatRoutes(chat, auth.requireAuth));
   app.use('/api/auth', auth.router);
   
 

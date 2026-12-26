@@ -4,9 +4,10 @@ import { EmptyState, ErrorState, Skeleton } from './components/ui';
 import { useLiveMatch } from './live';
 import { Admin, AuthForm, More, Profile } from './pages/Account';
 import BallFeed from './pages/BallFeed';
-import { Ask, Chat } from './pages/Fans';
+import { Ask } from './pages/Fans';
 import MatchCentre from './pages/MatchCentre';
 import { Leaderboard, Predict } from './pages/Predictions';
+import Chat from './pages/Chat';
 
 const tabs = [
   { id: 'live', label: 'Live', Icon: Radio },
@@ -79,7 +80,7 @@ export default function App() {
         )
           : page === 'predict' ? <Predict refresh={refresh} notify={setToast} />
           : page === 'leaderboard' ? <Leaderboard refresh={refresh} notify={setToast} />
-          : page === 'chat' ? <Chat {...fan} />
+          : page === 'chat' ? <Chat />
           : page === 'ask' ? <Ask {...fan} />
           : page === 'login' ? <AuthForm notify={setToast} />
           : page === 'signup' ? <AuthForm signup notify={setToast} />

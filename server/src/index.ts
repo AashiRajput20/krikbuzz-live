@@ -9,14 +9,21 @@ import { prismaUserStore } from './users';
 import { predictionStore } from './predictions';
 import { createServer } from 'node:http';
 import { serve } from './serve';
+import { chatStore, createChatHub } from './chat/chat';
+import { chatLimiter } from './chat/limiter';
+import { moderator } from './chat/moderation';
 
 const { port, databaseUrl, jwtSecret } = loadConfig();
 const hub = createHub(ballSource(databaseUrl));
 const redis = notifier();
 redis.subscribe(hub.wake);
 const step = simulator(databaseUrl);
+const messages = chatStore(databaseUrl);
+const chatHub = createChatHub(messages);
+
 
 const app = createApp({
+  chat: { store: messages, moderate: moderator(), allow: chatLimiter(), publish: chatHub.publish },
   users: prismaUserStore(databaseUrl),
   jwtSecret,
   matches: matchStore(databaseUrl),
@@ -33,4 +40,5 @@ const app = createApp({
 
 const server = createServer(app);
 serve(server, { port, databaseUrl, hub, step });
+chatHub.attach(server);
 export default server;

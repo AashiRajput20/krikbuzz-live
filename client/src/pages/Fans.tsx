@@ -7,30 +7,6 @@ const input = 'min-w-0 flex-1 rounded-lg border border-white/20 bg-pitch p-3';
 const button = 'rounded-lg bg-lime px-5 py-3 font-semibold text-pitch disabled:opacity-50';
 
 
-export function Chat({ empty, notify }: Props) {
-  const [text, setText] = useState('');
-  function send(e: FormEvent) {
-    e.preventDefault();
-    notify('Not sent. Chat arrives in Phase 7.');
-  }
-  return (
-    <section className={card}>
-      <h1 className="mb-3 text-2xl font-bold">Fan chat</h1>
-      {empty ? <EmptyState text="No messages yet. Start the conversation." /> : (
-        <ul className="space-y-3">
-          <li><strong>Sample Fan A</strong> <span className="text-sm text-mist">7:42 pm</span><p>What a six!</p></li>
-          <li><strong>Sample Fan B</strong> <span className="text-sm text-mist">7:43 pm</span><p>This chase is on.</p></li>
-        </ul>
-      )}
-      <form onSubmit={send} className="mt-4 flex gap-2">
-        <input aria-label="Message" value={text} onChange={(e) => setText(e.target.value)} maxLength={500} required placeholder="Say something" className={input} />
-        <button className={button}>Send</button>
-      </form>
-      <p className="mt-1 text-right text-sm text-mist">{text.length}/500</p>
-    </section>
-  );
-}
-
 export function Ask({ notify }: Props) {
   const [question, setQuestion] = useState('');
   return (
